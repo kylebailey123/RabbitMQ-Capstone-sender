@@ -1,0 +1,46 @@
+services:
+
+  rabbitMQ1:
+    hostname: rabbitMQ1
+    container_name: rabbitMQ1
+    image: rabbitmq:management
+    ports:
+      - "30000:5672"
+      - "30001:15672"
+    environment:
+      RABBITMQ_ERLANG_COOKIE: rabbitcluster
+
+  rabbitMQ2:
+    hostname: rabbitMQ2
+    container_name: rabbitMQ2
+    image: rabbitmq:management
+    links:
+      - "rabbitMQ1:rabbit1MQ"
+    ports:
+      - "30002:5672"
+      - "30003:15672"
+    environment:
+      RABBITMQ_ERLANG_COOKIE: rabbitcluster
+    depends_on:
+      - rabbitMQ1
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "check_running" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  rabbitMQ3:
+    hostname: rabbitMQ3
+    container_name: rabbitMQ3
+    image: rabbitmq:management
+    links:
+      - "rabbitMQ1:rabbitMQ1"
+      - "rabbitMQ2:rabbitMQ2"
+    ports:
+      - "30004:5672"
+      - "30005:15672"
+    environment:
+      RABBITMQ_ERLANG_COOKIE: rabbitcluster
+    depends_on:
+      - rabbitMQ1
+      - rabbitMQ2
