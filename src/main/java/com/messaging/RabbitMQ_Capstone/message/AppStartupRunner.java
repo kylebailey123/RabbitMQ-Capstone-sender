@@ -18,14 +18,18 @@ public class AppStartupRunner implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-       log.info("Sending 10000 messages");
+        int messageCount= 10000;
+       if(args.length >0){
+           messageCount = Integer.parseInt(args[0]);
+       }
+        log.info("Sending {} messages",messageCount);
         Random random = new Random();
-        for(int i=0; i<10000; i++){
+        for(int i=0; i<messageCount; i++){
             String msg ="Hello World Count:"+ i + " Random ID Number: " + random.nextLong();
             if (i % 10 == 0) // Pause after every 10 message for a second
                 Thread.sleep(1000);
             producer.sendMessage("sports",msg );
         }
-        log.info("10000 messages sent");
+        log.info("{} messages sent",messageCount);
     }
 }
